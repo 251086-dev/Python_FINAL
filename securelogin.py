@@ -2,28 +2,30 @@
 # Team: Dinglings from different Siblings
 # Members: Mahmmoud Najjar  Ryad Alamayreh
 from datetime import datetime
+from unicodedata import name
 
 COMMON = ["password1", "Password1", "12345678", "Qwerty123", "Admin123"]
 
 
 def is_strong(password):
-    """Return True if password is 8+ chars, has a digit, an uppercase, and is not in COMMON."""
+    """Return True if password is 8+ chars, has a digit, has an uppercase letter , and is not in COMMON."""
     if len(password) < 8:
         return False
     if password in COMMON:
         return False
-    has_digit = False
-    has_upper = False
+    
+    isa_digit = False
+    isan_upper = False
     for ch in password:
         if ch.isdigit():
-            has_digit = True
+            isa_digit = True
         if ch.isupper():
-            has_upper = True
-    return has_digit and has_upper
+            isan_upper = True
+    return isa_digit and isan_upper
 
 
 def save_user(name, password):
-    """Append one account line (name,password) to users.txt."""
+    """Append one account line that has name and password to users.txt."""
     with open("users.txt", "a") as file:
         file.write(f"{name},{password}\n")
 
@@ -32,7 +34,7 @@ def load_users():
     """Read users.txt and return a dictionary {name: password}, or {} if missing."""
     users = {}
     try:
-        with open("users.txt") as file:
+        with open("users.txt", "r") as file:
             for line in file:
                 clean_line = line.strip()
                 if clean_line != "":
@@ -43,3 +45,26 @@ def load_users():
     return users
 
 
+def write_log(status, name):
+    """Adds one line to the end of the file auth.log: current time, status, and username."""
+    time = datetime.now().strftime("%H:%M:%S")
+    with open("auth.log", "a") as file:
+        file.write(f"{time} {status} user={name}\n")
+
+
+def create_account(users):
+    """Ask for a new username and password, validate, and save the account."""
+    name = input("New username: ")
+    if name in users:
+        print("This username is taken.")
+        return
+    
+    password = input("New password: ")
+    if not is_strong(password):
+        print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
+        return
+    
+    users[name] = password
+    save_user(name, password)
+    write_log("CREATED", name)
+    print(f"Account {name} created.")
