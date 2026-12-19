@@ -68,3 +68,33 @@ def create_account(users):
     save_user(name, password)
     write_log("CREATED", name)
     print(f"Account {name} created.")
+
+
+def login(users, locked):
+    """Allow up to 3 login attempts and lock the account after 3 failures."""
+    name = input("Username: ")
+
+
+    if name in locked:
+        print("This account is locked.")
+        return
+
+
+
+    for i in range(3):
+
+        password = input("Password: ")
+        if name in users and users[name] == password:
+            print(f"Welcome, {name}!")
+            write_log("SUCCESS", name)
+            return
+        else:
+            print("Wrong password.")
+            write_log("FAILED", name)
+
+
+    locked.add(name)
+    print("Account locked.")
+    write_log("LOCKED", name)
+
+
