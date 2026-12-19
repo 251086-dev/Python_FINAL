@@ -98,3 +98,16 @@ def login(users, locked):
     write_log("LOCKED", name)
 
 
+
+def get_field(line, name):
+    """Return the value after name=, or " " """
+
+    prefix = name + "="
+
+    for part in line.split():
+        if part.startswith(prefix):
+            return part[len(prefix):]
+        
+    return ""
+
+
