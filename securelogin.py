@@ -111,3 +111,19 @@ def get_field(line, name):
     return ""
 
 
+
+def read_log(filename):
+    """Read a log file and return a list of non-empty lines, or [] if missing."""
+    lines = []
+  
+    try:
+        with open(filename, "r") as file:
+            for line in file:
+                clean_line = line.strip()
+                if clean_line != "":
+                    lines.append(clean_line)
+    except FileNotFoundError:
+        print("File not found.")
+        return []
+    
+    return lines
