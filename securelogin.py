@@ -127,3 +127,36 @@ def read_log(filename):
         return []
     
     return lines
+
+    
+def count_failed(lines):
+    """Count FAILED lines per IP and return a dictionary {ip: count}."""
+    counts = {}
+    for line in lines:
+        if "FAILED" in line:
+            ip = get_field(line, "ip")
+            if ip in counts:
+                counts[ip] += 1
+            else:
+                counts[ip] = 1
+    return counts
+
+def find_attacker(counts):
+    """Return the IP with the highest number of failed attempts."""
+    top_ip = ""
+    most = -1
+    for ip in counts:
+        if counts[ip] > most:
+            most = counts[ip]
+            top_ip = ip
+    return top_ip
+
+def targeted_users(lines, ip):
+    """Return a sorted list of unique usernames that ip failed to log in to."""
+    users = set()
+    for line in lines:
+        if "FAILED" in line and get_field(line, "ip") == ip:
+            user = get_field(line, "user")
+            if user:
+                users.add(user)
+    return sorted(users)
