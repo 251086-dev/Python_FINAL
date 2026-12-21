@@ -1,19 +1,19 @@
 # securelogin.py - SecureLogin course project
 # Team: Dinglings from different Siblings
-# Members: Mahmmoud Najjar  Ryad Alamayreh
+# Members1 : Mahmmoud Najjar 251086-dev || function 1 2 3 4 5 9 10  + main function and other functions
+# Members2 : Ryad Alamayreh Ryad-alamayher || function 6 7 8 11 12 13
 from datetime import datetime
-from unicodedata import name
 
 COMMON = ["password1", "Password1", "12345678", "Qwerty123", "Admin123"]
 
 
 def is_strong(password):
-    """Return True if password is 8+ chars, has a digit, has an uppercase letter , and is not in COMMON."""
+    """Return True if password is 8+ chars, has a digit, has an uppercase letter, and is not in COMMON."""
     if len(password) < 8:
         return False
     if password in COMMON:
         return False
-    
+
     isa_digit = False
     isan_upper = False
     for ch in password:
@@ -46,7 +46,7 @@ def load_users():
 
 
 def write_log(status, name):
-    """Adds one line to the end of the file auth.log: current time, status, and username."""
+    """Add one line to the end of auth.log: current time, status, and username."""
     time = datetime.now().strftime("%H:%M:%S")
     with open("auth.log", "a") as file:
         file.write(f"{time} {status} user={name}\n")
@@ -58,12 +58,12 @@ def create_account(users):
     if name in users:
         print("This username is taken.")
         return
-    
+
     password = input("New password: ")
     if not is_strong(password):
         print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
         return
-    
+
     users[name] = password
     save_user(name, password)
     write_log("CREATED", name)
@@ -74,15 +74,11 @@ def login(users, locked):
     """Allow up to 3 login attempts and lock the account after 3 failures."""
     name = input("Username: ")
 
-
     if name in locked:
         print("This account is locked.")
         return
 
-
-
-    for i in range(3):
-
+    for _ in range(3):
         password = input("Password: ")
         if name in users and users[name] == password:
             print(f"Welcome, {name}!")
@@ -92,30 +88,23 @@ def login(users, locked):
             print("Wrong password.")
             write_log("FAILED", name)
 
-
     locked.add(name)
     print("Account locked.")
     write_log("LOCKED", name)
 
 
-
 def get_field(line, name):
-    """Return the value after name=, or " " """
-
+    """Return the value after name=, or '' if not found."""
     prefix = name + "="
-
     for part in line.split():
         if part.startswith(prefix):
             return part[len(prefix):]
-        
     return ""
-
 
 
 def read_log(filename):
     """Read a log file and return a list of non-empty lines, or [] if missing."""
     lines = []
-  
     try:
         with open(filename, "r") as file:
             for line in file:
@@ -125,10 +114,9 @@ def read_log(filename):
     except FileNotFoundError:
         print("File not found.")
         return []
-    
     return lines
 
-    
+
 def count_failed(lines):
     """Count FAILED lines per IP and return a dictionary {ip: count}."""
     counts = {}
@@ -141,6 +129,7 @@ def count_failed(lines):
                 counts[ip] = 1
     return counts
 
+
 def find_attacker(counts):
     """Return the IP with the highest number of failed attempts."""
     top_ip = ""
@@ -150,6 +139,7 @@ def find_attacker(counts):
             most = counts[ip]
             top_ip = ip
     return top_ip
+
 
 def targeted_users(lines, ip):
     """Return a sorted list of unique usernames that ip failed to log in to."""
@@ -162,55 +152,48 @@ def targeted_users(lines, ip):
     return sorted(users)
 
 
-
 def find_breach(lines, ip):
-    """Return the first SUCCESS log line from ip, or " " if none"""
-    
+    """Return the first SUCCESS log line from ip, or '' if none."""
     for line in lines:
         if "SUCCESS" in line and get_field(line, "ip") == ip:
             return line
-    
     return ""
-
 
 
 def investigate():
     """Read a log file, save the report to report.txt, and print it."""
-    
     filename = input("Log file name: ")
     lines = read_log(filename)
-    equale = "=========================================="
-    tab = "        "
-    if lines == []:
+    if not lines:
         return
 
-    counts = count_failed(lines)
-    total = 0
+    equal = "=" * 35
+    tab = "        "
 
-    for ip in counts:
-        total = total + counts[ip]
+    counts = count_failed(lines)
+    total = sum(counts.values())
 
     attacker = find_attacker(counts)
-    names = targeted_users(lines, attacker)
+    names = targeted_users(lines, attacker) if attacker else []
     names_text = ", ".join(names)
-    breach = find_breach(lines, attacker)
+    breach = find_breach(lines, attacker) if attacker else ""
 
     with open("report.txt", "w") as out:
-        out.write(f"{equale}\n")
+        out.write(f"{equal}\n")
         out.write(f"{tab}CASE REPORT  -  SecureLogin\n")
-        out.write(f"{equale}\n")
+        out.write(f"{equal}\n")
         out.write(f"Evidence file: {tab} {filename}\n")
         out.write(f"Lines in the log: {tab} {len(lines)}\n")
         out.write(f"Failed attempts:  {tab} {total}\n")
         out.write("\n")
         out.write("Failed attempts by ip:\n")
-    
-        for ip in counts:
-            out.write(f"   {ip} {tab} {counts[ip]}\n")
+
+        for ip, count in counts.items():
+            out.write(f"   {ip} {tab} {count}\n")
         out.write("\n")
-        out.write(f"Attacker ip: {tab} {attacker}\n")
+        out.write(f"Attacker ip: {tab} {attacker if attacker else 'none'}\n")
         out.write(f"Accounts targeted:  {names_text}\n")
-    
+
         if breach != "":
             user = get_field(breach, "user")
             out.write(f"BREACH: {tab} {breach}\n")
@@ -221,8 +204,11 @@ def investigate():
             out.write(f"BREACH: {tab} none\n")
             out.write("\n")
             out.write("VERDICT: The attack failed. No account was broken.\n")
-            out.write(f"ACTION:  Block {attacker}.\n")
-        out.write(f"{equale}\n")
+            if attacker:
+                out.write(f"ACTION:  Block {attacker}.\n")
+            else:
+                out.write("ACTION:  No attacker IP to block.\n")
+        out.write(f"{equal}\n")
 
     with open("report.txt", "r") as file:
         print(file.read().rstrip())
@@ -230,27 +216,105 @@ def investigate():
     print("Report saved to report.txt")
 
 
+def check_username(name):
+    """Return True if name is 3+ chars and only letters, digits, or underscores."""
+    if len(name) < 3:
+        return False
+    for ch in name:
+        if not (ch.isalnum() or ch == "_"):
+            return False
+    return True
+
+
+def check_username_exists(name, users=None):
+    """Return True if name exists in users (or reloads from users.txt if None)."""
+    if users is None:
+        users = load_users()
+    return name in users
+
+
+def change_password(users):
+    """Ask for a username and new password, validate, and update the account."""
+    name = input("Username: ")
+    if not check_username_exists(name, users):
+        print("This username does not exist.")
+        return
+
+    password = input("New password: ")
+    if not is_strong(password):
+        print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
+        return
+
+    users[name] = password
+    save_user(name, password)
+    write_log("CHANGED", name)
+    print(f"Password for {name} changed.")
+
+
+def rules():
+    """Print the rules for usernames and passwords."""
+    star = "*" * 45
+    print("\n" + star)
+    print("\nUsername rules:")
+    print("  - At least 3 characters")
+    print("  - Only letters, digits, or underscores")
+    print("")
+    print("Password rules:")
+    print("  - At least 8 characters")
+    print("  - At least one digit")
+    print("  - At least one uppercase letter")
+    print("  - Not a common password (e.g., password1, Password1, 12345678, Qwerty123, Admin123)")
+    print("\n" + star + "\n")
+
+
 def main():
     """Main program loop for SecureLogin."""
     users = load_users()
     locked = set()
+    width = 35
+    equal = "=" * width
+    title = "SecureLogin Menu:"
+    goodbye = "bye!"
 
     while True:
+        print()
+        print(equal)
+        print(title.center(width))
+        print(equal)
+        print("\n0. Rules")
         print("1. Create account")
         print("2. Login")
-        print("3. Investigate log")
-        print("4. Quit")
+        print("3. Check username existence")
+        print("4. Change password")
+        print("5. Investigate a log file")
+        print("6. Quit\n")
+
         choice = input("Choice: ")
 
-        if choice == "1":
+        if choice == "0":
+            rules()
+        elif choice == "1":
             create_account(users)
         elif choice == "2":
             login(users, locked)
         elif choice == "3":
-            investigate()
+            name = input("Username: ")
+            if check_username_exists(name, load_users()):
+                print("Username exists.")
+            else:
+                print("Username does not exist.")
         elif choice == "4":
+            change_password(users)
+        elif choice == "5":
+            investigate()
+        elif choice == "6":
+            print(equal)
+            print(goodbye.center(width))
+            print(equal)
+            print()
             break
         else:
             print("Invalid choice.")
+
 
 main()
