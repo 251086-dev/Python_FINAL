@@ -171,3 +171,60 @@ def find_breach(lines, ip):
             return line
     
     return ""
+
+
+
+def investigate():
+    """Read a log file, save the report to report.txt, and print it."""
+    
+    filename = input("Log file name: ")
+    lines = read_log(filename)
+    
+    if lines == []:
+        return
+
+    counts = count_failed(lines)
+    total = 0
+
+    for ip in counts:
+        total = total + counts[ip]
+
+    attacker = find_attacker(counts)
+    names = targeted_users(lines, attacker)
+    names_text = ", ".join(names)
+    breach = find_breach(lines, attacker)
+
+    with open("report.txt", "w") as out:
+        out.write("==========================================\n")
+        out.write("        CASE REPORT  -  SecureLogin\n")
+        out.write("==========================================\n")
+        out.write(f"Evidence file:      {filename}\n")
+        out.write(f"Lines in the log:   {len(lines)}\n")
+        out.write(f"Failed attempts:    {total}\n")
+        out.write("\n")
+        out.write("Failed attempts by ip:\n")
+    
+        for ip in counts:
+            out.write(f"   {ip}        {counts[ip]}\n")
+        out.write("\n")
+        out.write(f"Attacker ip:        {attacker}\n")
+        out.write(f"Accounts targeted:  {names_text}\n")
+    
+        if breach != "":
+            user = get_field(breach, "user")
+            out.write(f"BREACH:             {breach}\n")
+            out.write("\n")
+            out.write(f"VERDICT: The attacker broke into the account {user}.\n")
+            out.write(f"ACTION:  Block {attacker} and change the password of {user}.\n")
+        else:
+            out.write("BREACH:             none\n")
+            out.write("\n")
+            out.write("VERDICT: The attack failed. No account was broken.\n")
+            out.write(f"ACTION:  Block {attacker}.\n")
+        out.write("==========================================\n")
+
+    with open("report.txt", "r") as file:
+        print(file.read().rstrip())
+
+    print("Report saved to report.txt")
+
