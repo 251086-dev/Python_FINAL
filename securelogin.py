@@ -160,3 +160,14 @@ def targeted_users(lines, ip):
             if user:
                 users.add(user)
     return sorted(users)
+
+
+
+def find_breach(lines, ip):
+    """Return the first SUCCESS log line from ip, or " " if none"""
+    
+    for line in lines:
+        if "SUCCESS" in line and get_field(line, "ip") == ip:
+            return line
+    
+    return ""
