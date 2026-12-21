@@ -271,45 +271,45 @@ def main():
     """Main program loop for SecureLogin."""
     users = load_users()
     locked = set()
-    width = 35
-    equal = "=" * width
+    equal = "=" * 35
+    tab = "        "
     title = "SecureLogin Menu:"
     goodbye = "bye!"
 
     while True:
         print()
         print(equal)
-        print(title.center(width))
+        print(tab + title)
         print(equal)
-        print("\n0. Rules")
-        print("1. Create account")
-        print("2. Login")
-        print("3. Check username existence")
-        print("4. Change password")
-        print("5. Investigate a log file")
-        print("6. Quit\n")
+        print("\n1. Rules")
+        print("2. Create account")
+        print("3. Login")
+        print("4. Check username existence")
+        print("5. Change password")
+        print("6. Investigate a log file")
+        print("7. Quit\n")
 
         choice = input("Choice: ")
 
-        if choice == "0":
+        if choice == "1":
             rules()
-        elif choice == "1":
-            create_account(users)
         elif choice == "2":
-            login(users, locked)
+            create_account(users)
         elif choice == "3":
-            name = input("Username: ")
-            if check_username_exists(name, load_users()):
-                print("Username exists.")
-            else:
-                print("Username does not exist.")
+            login(users, locked)
         elif choice == "4":
-            change_password(users)
+            name = input("Username: \n")
+            if check_username_exists(name, load_users()):
+                print("Username exists.\n")
+            else:
+                print("Username does not exist.\n")
         elif choice == "5":
-            investigate()
+            change_password(users)
         elif choice == "6":
+            investigate()
+        elif choice == "7":
             print(equal)
-            print(goodbye.center(width))
+            print(goodbye)
             print(equal)
             print()
             break

@@ -1,0 +1,16 @@
+===================================
+        CASE REPORT  -  SecureLogin
+===================================
+Evidence file:          users.txt
+Lines in the log:          2
+Failed attempts:           0
+
+Failed attempts by ip:
+
+Attacker ip:          none
+Accounts targeted:  
+BREACH:          none
+
+VERDICT: The attack failed. No account was broken.
+ACTION:  No attacker IP to block.
+===================================
