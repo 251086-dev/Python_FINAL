@@ -30,6 +30,13 @@ def save_user(name, password):
         file.write(f"{name},{password}\n")
 
 
+def rewrite_users(users):
+    """Overwrite users.txt with all current {name: password} accounts."""
+    with open("users.txt", "w") as file:
+        for name, password in users.items():
+            file.write(f"{name},{password}\n")
+
+
 def load_users():
     """Read users.txt and return a dictionary {name: password}, or {} if missing."""
     users = {}
@@ -246,7 +253,7 @@ def change_password(users):
         return
 
     users[name] = password
-    save_user(name, password)
+    rewrite_users(users)
     write_log("CHANGED", name)
     print(f"Password for {name} changed.")
 
@@ -272,6 +279,7 @@ def main():
     users = load_users()
     locked = set()
     equal = "=" * 35
+    star = "*" * 20
     tab = "        "
     title = "SecureLogin Menu:"
     goodbye = "bye!"
@@ -309,9 +317,9 @@ def main():
         elif choice == "6":
             investigate()
         elif choice == "7":
-            print(equal)
-            print(goodbye)
-            print(equal)
+            print("\n" + star + "\n")
+            print(tab + goodbye + "\n")
+            print(star)
             print()
             break
         else:
