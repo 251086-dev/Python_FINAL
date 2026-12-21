@@ -1,20 +1,19 @@
 ===================================
         CASE REPORT  -  SecureLogin
 ===================================
-Evidence file:          attack.log
-Lines in the log:          25
-Failed attempts:           19
+Evidence file:          sample.log
+Lines in the log:          10
+Failed attempts:           7
 
 Failed attempts by ip:
-   198.51.100.4          1
-   203.0.113.9          12
-   198.51.100.23          5
-   192.0.2.5          1
+   10.0.0.9          5
+   10.0.0.5          1
+   10.0.0.7          1
 
-Attacker ip:          203.0.113.9
-Accounts targeted:  admin, guest, root, test
-BREACH:          02:31:27 SUCCESS user=admin ip=203.0.113.9
+Attacker ip:          10.0.0.9
+Accounts targeted:  admin, guest, root
+BREACH:          09:05:02 SUCCESS user=admin ip=10.0.0.9
 
 VERDICT: The attacker broke into the account admin.
-ACTION:  Block 203.0.113.9 and change the password of admin.
+ACTION:  Block 10.0.0.9 and change the password of admin.
 ===================================
