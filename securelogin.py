@@ -57,17 +57,6 @@ def write_log(status, name):
     time = datetime.now().strftime("%H:%M:%S")
     with open("auth.log", "a") as file:
         file.write(f"{time} {status} user={name}\n")
-def check_username(name):
-    """Return True if name is 3+ chars and only letters, digits, or underscores."""
-    print("enter -9999 to exit")
-    if name == "-9999":
-        return False
-    if len(name) < 4:
-        return False
-    for ch in name:
-        if not (ch.isalnum() or ch == "_"):
-            return False
-    return True
 
 #6
 def create_account(users):
@@ -83,9 +72,14 @@ def create_account(users):
     if not is_strong(password):
         print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
         return
-    if not check_username(name):
-        print("Invalid username. Use 3+ characters, letters, digits, or underscores.")
-        return
+    if len(name) < 4:
+        print("Username must be at least 4 characters long.")
+        return False
+    for ch in name:
+        if not (ch.isalnum() or ch == "_"):
+            print("Username can only contain letters, digits, and underscores.")
+            return False
+    return True
     
     users[name] = password
     save_user(name, password) 
@@ -242,6 +236,17 @@ def investigate():
     print("Report saved to report.txt")
 
 #15
+def check_username(name):
+    """Return True if name is 3+ chars and only letters, digits, or underscores."""
+    print("enter -9999 to exit")
+    if name == "-9999":
+        return False
+    if len(name) < 3:
+        return False
+    for ch in name:
+        if not (ch.isalnum() or ch == "_"):
+            return False
+    return True
 
 #16
 def check_username_exists(name, users=None):
