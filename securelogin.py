@@ -6,7 +6,7 @@ from datetime import datetime
 
 COMMON = ["password1", "Password1", "12345678", "Qwerty123", "Admin123"]
 
-
+#1
 def is_strong(password):
     """Return True if password is 8+ chars, has a digit, has an uppercase letter, and is not in COMMON."""
     if len(password) < 8:
@@ -23,20 +23,20 @@ def is_strong(password):
             isan_upper = True
     return isa_digit and isan_upper
 
-
+#2
 def save_user(name, password):
     """Append one account line that has name and password to users.txt."""
     with open("users.txt", "a") as file:
-        file.write(f"{name},{password}\n")
+        file.write(f"{name},{password}\n") 
 
-
+#3
 def rewrite_users(users):
     """Overwrite users.txt with all current {name: password} accounts."""
     with open("users.txt", "w") as file:
         for name, password in users.items():
             file.write(f"{name},{password}\n")
 
-
+#4
 def load_users():
     """Read users.txt and return a dictionary {name: password}, or {} if missing."""
     users = {}
@@ -51,17 +51,30 @@ def load_users():
         return {}
     return users
 
-
+#5
 def write_log(status, name):
     """Add one line to the end of auth.log: current time, status, and username."""
     time = datetime.now().strftime("%H:%M:%S")
     with open("auth.log", "a") as file:
         file.write(f"{time} {status} user={name}\n")
+def check_username(name):
+    """Return True if name is 3+ chars and only letters, digits, or underscores."""
+    print("enter -9999 to exit")
+    if name == "-9999":
+        return False
+    if len(name) < 4:
+        return False
+    for ch in name:
+        if not (ch.isalnum() or ch == "_"):
+            return False
+    return True
 
-
+#6
 def create_account(users):
     """Ask for a new username and password, validate, and save the account."""
+    
     name = input("New username: ")
+    
     if name in users:
         print("This username is taken.")
         return
@@ -70,13 +83,16 @@ def create_account(users):
     if not is_strong(password):
         print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
         return
-
+    if not check_username(name):
+        print("Invalid username. Use 3+ characters, letters, digits, or underscores.")
+        return
+    
     users[name] = password
-    save_user(name, password)
+    save_user(name, password) 
     write_log("CREATED", name)
     print(f"Account {name} created.")
 
-
+#7
 def login(users, locked):
     """Allow up to 3 login attempts and lock the account after 3 failures."""
     name = input("Username: ")
@@ -86,10 +102,13 @@ def login(users, locked):
         return
 
     for _ in range(3):
+        print("enter -9999 to exit")
         password = input("Password: ")
         if name in users and users[name] == password:
             print(f"Welcome, {name}!")
             write_log("SUCCESS", name)
+            return
+        elif password == "-9999":
             return
         else:
             print("Wrong password.")
@@ -99,7 +118,7 @@ def login(users, locked):
     print("Account locked.")
     write_log("LOCKED", name)
 
-
+#8
 def get_field(line, name):
     """Return the value after name=, or '' if not found."""
     prefix = name + "="
@@ -108,7 +127,7 @@ def get_field(line, name):
             return part[len(prefix):]
     return ""
 
-
+#9
 def read_log(filename):
     """Read a log file and return a list of non-empty lines, or [] if missing."""
     lines = []
@@ -123,7 +142,7 @@ def read_log(filename):
         return []
     return lines
 
-
+#10
 def count_failed(lines):
     """Count FAILED lines per IP and return a dictionary {ip: count}."""
     counts = {}
@@ -136,7 +155,7 @@ def count_failed(lines):
                 counts[ip] = 1
     return counts
 
-
+#11
 def find_attacker(counts):
     """Return the IP with the highest number of failed attempts."""
     top_ip = ""
@@ -147,7 +166,7 @@ def find_attacker(counts):
             top_ip = ip
     return top_ip
 
-
+#12
 def targeted_users(lines, ip):
     """Return a sorted list of unique usernames that ip failed to log in to."""
     users = set()
@@ -158,7 +177,7 @@ def targeted_users(lines, ip):
                 users.add(user)
     return sorted(users)
 
-
+#13
 def find_breach(lines, ip):
     """Return the first SUCCESS log line from ip, or '' if none."""
     for line in lines:
@@ -166,7 +185,7 @@ def find_breach(lines, ip):
             return line
     return ""
 
-
+#14
 def investigate():
     """Read a log file, save the report to report.txt, and print it."""
     filename = input("Log file name: ")
@@ -222,42 +241,47 @@ def investigate():
 
     print("Report saved to report.txt")
 
+#15
 
-def check_username(name):
-    """Return True if name is 3+ chars and only letters, digits, or underscores."""
-    if len(name) < 3:
-        return False
-    for ch in name:
-        if not (ch.isalnum() or ch == "_"):
-            return False
-    return True
-
-
+#16
 def check_username_exists(name, users=None):
     """Return True if name exists in users (or reloads from users.txt if None)."""
     if users is None:
         users = load_users()
     return name in users
 
-
+#17
 def change_password(users):
     """Ask for a username and new password, validate, and update the account."""
+    print("Enter old password to confirm:")
+    old_password = input()
     name = input("Username: ")
+    if name == "-9999":
+            return
+    if old_password == "-9999":
+                return
+    if users[name] != old_password:
+                print("Incorrect old password.")
+                return
+    print("enter -9999 to exit")
+    
     if not check_username_exists(name, users):
         print("This username does not exist.")
         return
-
+        
     password = input("New password: ")
+    if password == "-9999":
+        return
     if not is_strong(password):
         print("Weak password. Use 8+ characters, a digit and an uppercase letter.")
         return
-
+    
     users[name] = password
     rewrite_users(users)
     write_log("CHANGED", name)
     print(f"Password for {name} changed.")
 
-
+#18
 def rules():
     """Print the rules for usernames and passwords."""
     star = "*" * 45
@@ -307,7 +331,7 @@ def main():
         elif choice == "3":
             login(users, locked)
         elif choice == "4":
-            name = input("Username: \n")
+            name = input("Username: ")
             if check_username_exists(name, load_users()):
                 print("Username exists.\n")
             else:
